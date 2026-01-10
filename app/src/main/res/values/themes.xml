@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SentimaAI" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+
+        <item name="colorPrimary">#F0C050</item>
+        <item name="colorPrimaryVariant">#D4A017</item>
+        <item name="colorOnPrimary">#1A1C2C</item>
+
+        <item name="colorSecondary">#4a192c</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+
+        <item name="android:statusBarColor">#1a1c2c</item>
+        <item name="android:windowLightStatusBar">false</item>
+
+        <item name="android:windowBackground">#121212</item>
+
+        <item name="cardViewStyle">@style/Widget.MaterialComponents.CardView</item>
+    </style>
+</resources>

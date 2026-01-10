@@ -1,0 +1,48 @@
+<resources>
+    <string name="app_name">MoodLens AI</string>
+
+    <string name="splash_title">MOODLENS AI</string>
+    <string name="splash_tagline">Understanding Emotions, Empowering Conversations</string>
+
+    <string name="main_title">MOODLENS AI</string>
+
+    <string name="btn_info">Info</string>
+    <string name="btn_scan_and_play">SCAN &amp; CHAT</string>
+    <string name="btn_view_history">History</string>
+
+    <string name="tagline_bottom">AI Mood Companion &amp; Sentiment Analyzer</string>
+    <string name="desc_logo">MoodLens AI Logo</string>
+
+    <string name="instr_title">How to Get Best Results?</string>
+    <string name="step_1_title">Face Alignment</string>
+    <string name="step_1_desc">Ensure your face is centered and looking directly at the camera.</string>
+    <string name="step_2_title">Bright Lighting</string>
+    <string name="step_2_desc">Use a well-lit environment for better mood detection.</string>
+    <string name="step_3_title">Clear Visibility</string>
+    <string name="step_3_desc">MoodLens AI analyzes eyes and mouth. Keep them visible!</string>
+    <string name="btn_got_it">Got it, Let\'s Start!</string>
+
+    <string name="btn_analyze_mood">✨ SCAN &amp; START CHAT</string>
+    <string name="btn_view_analysis">📊 VIEW FULL ANALYSIS</string>
+    <string name="text_detected">Mood: Detecting...</string>
+    <string name="text_confidence">Accuracy Score: 0%</string>
+    <string name="desc_captured_image">Mood Preview Window</string>
+    <string name="music_sync_text">Connecting with AI for personalized advice...</string>
+
+    <string name="title_history">📜 Emotion Log</string>
+    <string name="text_no_history">No mood history found yet.</string>
+    <string name="btn_clear_history">🗑️ Clear All Logs</string>
+    <string name="title_analysis">📊 Sentiment Analysis Chart</string>
+    <string name="btn_back_detector">⬅️ Back to Scanner</string>
+
+    <string name="label_emotion_result">Mood: %1$s</string>
+    <string name="label_confidence_result">Confidence Level: %1$.1f%%</string>
+
+    <string name="lbl_happy">😊 Happy</string>
+    <string name="lbl_sad">😢 Sad</string>
+    <string name="lbl_surprised">😲 Surprised</string>
+    <string name="lbl_fearful">😨 Fearful</string>
+    <string name="lbl_angry">😡 Angry</string>
+    <string name="lbl_disgusted">🤢 Disgusted</string>
+    <string name="lbl_neutral">😐 Neutral</string>
+</resources>
