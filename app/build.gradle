@@ -4,12 +4,13 @@ plugins {
 
 android {
     namespace 'com.example.sentimaai'
-    compileSdk 34
+    // CHANGE: Stable version 34 ya 35 use karein (36 abhi zarurat nahi hai)
+    compileSdk 35
 
     defaultConfig {
         applicationId "com.example.sentimaai"
         minSdk 24
-        targetSdk 34
+        targetSdk 35
         versionCode 1
         versionName "1.0"
 
@@ -27,21 +28,30 @@ android {
         }
     }
     compileOptions {
+        // Gemini aur TFLite ke liye Java 11 bilkul sahi hai
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
     }
 }
 
 dependencies {
-    implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'com.google.android.material:material:1.11.0'
-    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
-
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.0'
     implementation 'androidx.cardview:cardview:1.0.0'
 
+    // TensorFlow (Mood Detection)
     implementation 'org.tensorflow:tensorflow-lite:2.14.0'
     implementation 'org.tensorflow:tensorflow-lite-support:0.4.4'
     implementation 'org.tensorflow:tensorflow-lite-metadata:0.4.4'
+
+    implementation 'androidx.activity:activity:1.9.3'
+
+    // --- GEMINI AI CHATBOT LIBRARIES (FIXED VERSIONS) ---
+    // CHANGE: 0.7.0 se 0.9.0 par update kiya hai taake 404 error khatam ho
+    implementation 'com.google.ai.client.generativeai:generativeai:0.9.0'
+    implementation 'com.google.guava:guava:31.1-android'
+    // -----------------------------------
 
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'

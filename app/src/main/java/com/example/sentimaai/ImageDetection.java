@@ -1,30 +1,35 @@
 package com.example.sentimaai;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.speech.tts.TextToSpeech;
+import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.AppCompatButton;
+import com.google.android.material.button.MaterialButton;
+
 import org.tensorflow.lite.Interpreter;
 import java.io.FileInputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Locale;
 
 public class ImageDetection extends AppCompatActivity {
 
     private ImageView ivCapturedImage;
     private TextView tvImageResult, tvAccuracy, tvAIFeedback;
-    private AppCompatButton btnPickImage, btnBackToMain; // btnStartChat ko replace kiya btnBackToMain se
+    private MaterialButton btnPickImage, btnChatAi;
     private Interpreter tflite;
     private TextToSpeech tts;
     private static final int PICK_IMAGE = 100;
@@ -36,30 +41,27 @@ public class ImageDetection extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_image_detection);
 
-        // ID mapping
         ivCapturedImage = findViewById(R.id.iv_captured_image);
         tvImageResult = findViewById(R.id.tv_image_result);
         tvAccuracy = findViewById(R.id.tv_accuracy);
         tvAIFeedback = findViewById(R.id.tv_music_info);
         btnPickImage = findViewById(R.id.btn_pick_image);
-        btnBackToMain = findViewById(R.id.btn_view_analysis); // XML mein iski ID btn_view_analysis hai
+        btnChatAi = findViewById(R.id.btn_chat_ai);
 
-        // Button text update
-        btnBackToMain.setText("Done & Back");
-        btnBackToMain.setVisibility(View.GONE); // Scan se pehle hidden
+        btnChatAi.setVisibility(View.GONE);
 
-        // TTS setup
         tts = new TextToSpeech(this, status -> {
             if (status != TextToSpeech.ERROR) {
                 tts.setLanguage(Locale.US);
+                tts.setPitch(1.0f);
+                tts.setSpeechRate(0.9f);
             }
         });
 
-        // Model loading
         try {
             tflite = new Interpreter(loadModelFile());
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.e("TFLite", "Error loading model", e);
         }
 
         btnPickImage.setOnClickListener(v -> {
@@ -67,9 +69,10 @@ public class ImageDetection extends AppCompatActivity {
             startActivityForResult(intent, PICK_IMAGE);
         });
 
-        // Back to Main logic (No ChatActivity needed)
-        btnBackToMain.setOnClickListener(v -> {
-            finish(); // Activity band karke wapis Main screen par le jayega
+        btnChatAi.setOnClickListener(v -> {
+            Intent intent = new Intent(ImageDetection.this, ChatActivity.class);
+            intent.putExtra("detected_mood", tvImageResult.getText().toString());
+            startActivity(intent);
         });
     }
 
@@ -99,7 +102,6 @@ public class ImageDetection extends AppCompatActivity {
     private void runInference(Bitmap bitmap) {
         if (tflite == null) return;
 
-        // Image preprocessing
         Bitmap scaledBitmap = Bitmap.createScaledBitmap(bitmap, 48, 48, true);
         ByteBuffer inputBuffer = ByteBuffer.allocateDirect(4 * 48 * 48 * 1);
         inputBuffer.order(ByteOrder.nativeOrder());
@@ -128,39 +130,47 @@ public class ImageDetection extends AppCompatActivity {
         }
 
         String resultEmotion = emotions[maxIdx];
-        String aiAdvice = getAIFeedback(resultEmotion);
+        String suggestion = getAIFeedback(resultEmotion);
 
-        // UI Update
-        tvImageResult.setText("Mood: " + resultEmotion);
+        tvImageResult.setText(resultEmotion);
         tvAccuracy.setText(String.format("Confidence: %.1f%%", maxConfidence * 100));
-        tvAIFeedback.setText(aiAdvice);
+        tvAIFeedback.setText(suggestion);
 
-        // Voice
+        btnChatAi.setVisibility(View.VISIBLE);
+
+        // Save to SharedPrefs
+        saveMoodToHistory(resultEmotion);
+
         if (tts != null) {
-            tts.speak("I detect that you are feeling " + resultEmotion, TextToSpeech.QUEUE_FLUSH, null, null);
+            String speechText = "I detect that you are feeling " + resultEmotion + ". " + suggestion;
+            tts.speak(speechText, TextToSpeech.QUEUE_FLUSH, null, null);
         }
+    }
 
-        btnBackToMain.setVisibility(View.VISIBLE);
+    private void saveMoodToHistory(String emotion) {
+        SharedPreferences pref = getSharedPreferences("MoodLensHistory", MODE_PRIVATE);
+        SharedPreferences.Editor editor = pref.edit();
+        String timestamp = new SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(new Date());
+        editor.putString(timestamp, emotion);
+        editor.apply();
     }
 
     private String getAIFeedback(String emotion) {
         switch (emotion) {
-            case "Happy": return "Your energy is contagious! Stay positive.";
-            case "Sad": return "It's okay to feel this way. I'm here for you.";
-            case "Angry": return "Take a deep breath. Peace starts with a calm mind.";
-            case "Surprise": return "Wow! Life is full of unexpected moments.";
-            case "Fear": return "Stay brave. You have the strength to face anything.";
-            case "Disgust": return "Try to shift your focus to something you appreciate.";
-            default: return "You seem balanced. Have a peaceful day!";
+            case "Happy": return "That's wonderful! Keep that smile glowing.";
+            case "Sad": return "I'm sorry you're feeling down. I'm here to listen.";
+            case "Angry": return "Take a deep breath. Let's find some calm together.";
+            case "Fear": return "You are safe. Focus on your breathing.";
+            case "Neutral": return "A calm mind is a powerful one. How can I help today?";
+            case "Surprise": return "Wow! That's a big reaction. Hope it's a good one!";
+            default: return "I'm here for you through every emotion.";
         }
     }
 
     @Override
     protected void onDestroy() {
-        if (tts != null) {
-            tts.stop();
-            tts.shutdown();
-        }
+        if (tts != null) { tts.stop(); tts.shutdown(); }
+        if (tflite != null) { tflite.close(); }
         super.onDestroy();
     }
 }

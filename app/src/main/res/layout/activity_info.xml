@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/splash_bg"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="System &amp; AI Info"
+        android:textColor="#F0C050"
+        android:textSize="26sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="15dp" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Core Intelligence"
+                android:textColor="#F0C050"
+                android:textStyle="bold"
+                android:textSize="18sp"/>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="MoodLens AI utilizes the Gemini 2.5 Flash model for conversational empathy and deep emotional reasoning. It provides real-time support based on detected moods."
+                android:textColor="#FFFFFF"
+                android:layout_marginBottom="15dp"
+                android:alpha="0.8"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Training &amp; Development"
+                android:textColor="#F0C050"
+                android:textStyle="bold"
+                android:textSize="18sp"/>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="• Dataset: Kaggle FER-2013 (35,000+ facial expressions).\n• Platform: Trained via Google Colab (CNN Architecture).\n• Format: Optimized as TensorFlow Lite (.tflite) for mobile devices.\n• Overall Accuracy: ~72% on specialized facial recognition sets."
+                android:textColor="#FFFFFF"
+                android:layout_marginBottom="15dp"
+                android:lineSpacingExtra="5dp"
+                android:alpha="0.8"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Best Scanning Practices"
+                android:textColor="#F0C050"
+                android:textStyle="bold"
+                android:textSize="18sp"/>
+
+
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="For accurate emotion detection, please ensure:\n\n1. Bright Lighting: Face the light source directly. Shadows can confuse the model.\n2. Straight Angle: Keep the phone at eye level. Side profiles are harder to detect.\n3. Clear Face: Remove glasses, hats, or masks for the best inference results.\n4. Stillness: Avoid rapid movements during the scan."
+                android:textColor="#FFFFFF"
+                android:layout_marginBottom="20dp"
+                android:lineSpacingExtra="5dp"
+                android:alpha="0.8"/>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <Button
+        android:id="@+id/btn_back_main"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="GOT IT"
+        android:background="@drawable/input_field_bg"
+        android:textColor="#333333"
+        android:textStyle="bold"
+        android:layout_marginTop="10dp"/>
+
+</LinearLayout>
