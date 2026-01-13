@@ -1,7 +1,9 @@
 package com.example.sentimaai;
 
+import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
@@ -11,9 +13,14 @@ import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import org.tensorflow.lite.Interpreter;
 import java.io.FileInputStream;
@@ -33,6 +40,8 @@ public class ImageDetection extends AppCompatActivity {
     private Interpreter tflite;
     private TextToSpeech tts;
     private static final int PICK_IMAGE = 100;
+    private static final int CAPTURE_IMAGE = 101;
+    private static final int CAMERA_PERMISSION_CODE = 102;
 
     private final String[] emotions = {"Angry", "Disgust", "Fear", "Happy", "Sad", "Surprise", "Neutral"};
 
@@ -53,8 +62,6 @@ public class ImageDetection extends AppCompatActivity {
         tts = new TextToSpeech(this, status -> {
             if (status != TextToSpeech.ERROR) {
                 tts.setLanguage(Locale.US);
-                tts.setPitch(1.0f);
-                tts.setSpeechRate(0.9f);
             }
         });
 
@@ -64,16 +71,57 @@ public class ImageDetection extends AppCompatActivity {
             Log.e("TFLite", "Error loading model", e);
         }
 
-        btnPickImage.setOnClickListener(v -> {
-            Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
-            startActivityForResult(intent, PICK_IMAGE);
-        });
+        View.OnClickListener showMenu = v -> showBottomOptions();
+        btnPickImage.setOnClickListener(showMenu);
+        tvImageResult.setOnClickListener(showMenu);
 
         btnChatAi.setOnClickListener(v -> {
             Intent intent = new Intent(ImageDetection.this, ChatActivity.class);
             intent.putExtra("detected_mood", tvImageResult.getText().toString());
             startActivity(intent);
         });
+    }
+
+    private void showBottomOptions() {
+        BottomSheetDialog bottomSheet = new BottomSheetDialog(this);
+        View view = getLayoutInflater().inflate(R.layout.layout_bottom_picker, null);
+
+        // Camera Option with Permission Check
+        view.findViewById(R.id.ln_camera).setOnClickListener(v -> {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                openCamera();
+            } else {
+                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, CAMERA_PERMISSION_CODE);
+            }
+            bottomSheet.dismiss();
+        });
+
+        // Gallery Option
+        view.findViewById(R.id.ln_gallery).setOnClickListener(v -> {
+            Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+            startActivityForResult(intent, PICK_IMAGE);
+            bottomSheet.dismiss();
+        });
+
+        bottomSheet.setContentView(view);
+        bottomSheet.show();
+    }
+
+    private void openCamera() {
+        Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+        startActivityForResult(intent, CAPTURE_IMAGE);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == CAMERA_PERMISSION_CODE) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                openCamera();
+            } else {
+                Toast.makeText(this, "Camera Permission Denied", Toast.LENGTH_SHORT).show();
+            }
+        }
     }
 
     private MappedByteBuffer loadModelFile() throws Exception {
@@ -88,11 +136,21 @@ public class ImageDetection extends AppCompatActivity {
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (resultCode == RESULT_OK && data != null) {
-            Uri uri = data.getData();
             try {
-                Bitmap bitmap = MediaStore.Images.Media.getBitmap(this.getContentResolver(), uri);
-                ivCapturedImage.setImageBitmap(bitmap);
-                runInference(bitmap);
+                Bitmap bitmap = null;
+                if (requestCode == PICK_IMAGE) {
+                    Uri uri = data.getData();
+                    bitmap = MediaStore.Images.Media.getBitmap(this.getContentResolver(), uri);
+                } else if (requestCode == CAPTURE_IMAGE) {
+                    if (data.getExtras() != null) {
+                        bitmap = (Bitmap) data.getExtras().get("data");
+                    }
+                }
+
+                if (bitmap != null) {
+                    ivCapturedImage.setImageBitmap(bitmap);
+                    runInference(bitmap);
+                }
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -135,10 +193,8 @@ public class ImageDetection extends AppCompatActivity {
         tvImageResult.setText(resultEmotion);
         tvAccuracy.setText(String.format("Confidence: %.1f%%", maxConfidence * 100));
         tvAIFeedback.setText(suggestion);
-
         btnChatAi.setVisibility(View.VISIBLE);
 
-        // Save to SharedPrefs
         saveMoodToHistory(resultEmotion);
 
         if (tts != null) {
@@ -151,7 +207,9 @@ public class ImageDetection extends AppCompatActivity {
         SharedPreferences pref = getSharedPreferences("MoodLensHistory", MODE_PRIVATE);
         SharedPreferences.Editor editor = pref.edit();
         String timestamp = new SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(new Date());
-        editor.putString(timestamp, emotion);
+        String oldHistory = pref.getString("history_list", "");
+        String newEntry = "Mood: " + emotion + " | " + timestamp + "\n---\n";
+        editor.putString("history_list", newEntry + oldHistory);
         editor.apply();
     }
 

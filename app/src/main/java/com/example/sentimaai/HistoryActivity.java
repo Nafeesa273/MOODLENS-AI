@@ -17,6 +17,7 @@ public class HistoryActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_history);
 
+        // XML IDs Check karein (Agar tv_history_logs red hai to usey tv_history_content kar dein)
         tvHistory = findViewById(R.id.tv_history_logs);
         btnClear = findViewById(R.id.btn_clear_history);
 
@@ -24,20 +25,27 @@ public class HistoryActivity extends AppCompatActivity {
         loadHistory();
 
         // Clear button ka action
-        btnClear.setOnClickListener(v -> {
-            SharedPreferences prefs = getSharedPreferences("MoodLensPrefs", MODE_PRIVATE);
-            prefs.edit().remove("chat_history").apply();
+        if (btnClear != null) {
+            btnClear.setOnClickListener(v -> {
+                // ImageDetection wala same preference name use karein
+                SharedPreferences prefs = getSharedPreferences("MoodLensHistory", MODE_PRIVATE);
+                prefs.edit().remove("history_list").apply();
 
-            // Strings.xml se "No History" wala text dikhana
-            tvHistory.setText(getString(R.string.text_no_history));
-            Toast.makeText(this, "Logs Cleared", Toast.LENGTH_SHORT).show();
-        });
+                tvHistory.setText("No history available yet.");
+                Toast.makeText(this, "Logs Cleared", Toast.LENGTH_SHORT).show();
+            });
+        }
     }
 
     private void loadHistory() {
-        SharedPreferences prefs = getSharedPreferences("MoodLensPrefs", MODE_PRIVATE);
-        // Default text strings.xml se uthaya
-        String fullHistory = prefs.getString("chat_history", getString(R.string.text_no_history));
-        tvHistory.setText(fullHistory);
+        // Preference name "MoodLensHistory" hona chahiye jo ImageDetection mein hai
+        SharedPreferences prefs = getSharedPreferences("MoodLensHistory", MODE_PRIVATE);
+
+        // Key "history_list" honi chahiye
+        String fullHistory = prefs.getString("history_list", "No history available yet.");
+
+        if (tvHistory != null) {
+            tvHistory.setText(fullHistory);
+        }
     }
 }

@@ -8,7 +8,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class MainActivity extends AppCompatActivity {
 
-    private ImageButton btnImageDetection, btnInfo, btnHistory;
+    private ImageButton btnImageDetection, btnInfo, btnHistory, btnChat;
     private static final String TAG = "MoodLensAI_Debug";
 
     @Override
@@ -16,18 +16,28 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        // XML IDs link karna (Aapki XML ke mutabiq IDs fix kar di hain)
         btnImageDetection = findViewById(R.id.btn_go_to_detection);
         btnInfo = findViewById(R.id.btn_info);
         btnHistory = findViewById(R.id.btn_go_to_history);
+        btnChat = findViewById(R.id.btn_direct_chat); // Ab error khatam ho jayega!
 
-        // Navigation for Scan
-        btnImageDetection.setOnClickListener(v -> navigate(ImageDetection.class));
+        // Navigation logic
+        if (btnImageDetection != null) {
+            btnImageDetection.setOnClickListener(v -> navigate(ImageDetection.class));
+        }
 
-        // Navigation for Info
-        btnInfo.setOnClickListener(v -> navigate(InfoActivity.class));
+        if (btnInfo != null) {
+            btnInfo.setOnClickListener(v -> navigate(InfoActivity.class));
+        }
 
-        // Navigation for History
-        btnHistory.setOnClickListener(v -> navigate(HistoryActivity.class));
+        if (btnHistory != null) {
+            btnHistory.setOnClickListener(v -> navigate(HistoryActivity.class));
+        }
+
+        if (btnChat != null) {
+            btnChat.setOnClickListener(v -> navigate(ChatActivity.class));
+        }
     }
 
     private void navigate(Class<?> targetActivity) {
@@ -36,7 +46,7 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
         } catch (Exception e) {
-            Log.e(TAG, "Error: " + e.getMessage());
+            Log.e(TAG, "Navigation Error: " + e.getMessage());
         }
     }
 }

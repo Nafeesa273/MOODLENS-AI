@@ -1,6 +1,5 @@
 package com.example.sentimaai;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.text.Html;
 import android.view.View;
@@ -8,6 +7,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.ScrollView;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
@@ -31,26 +31,23 @@ public class ChatActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chat);
 
-        // Initialize UI components
         tvChatLogs = findViewById(R.id.tv_chat_logs);
         etUserInput = findViewById(R.id.et_user_input);
         chatScroll = findViewById(R.id.chat_scroll);
         Button btnSend = findViewById(R.id.btn_send_chat);
 
-        // Initialize Gemini AI Model
+        // Gemini 2.5 Flash Model Name
         GenerativeModel gm = new GenerativeModel(
-                "gemini-1.5-flash",
-                "AIzaSyCluj9BgoNNFu1DGCYEQRRhAMgwlAhAjGcCyQA"
+                "gemini-2.5-flash",
+                "AIzaSyDP413k7A0v-Y6Lp97_6XG1_8XfL_v-CJv0"
         );
         model = GenerativeModelFutures.from(gm);
 
         btnSend.setOnClickListener(v -> {
             String message = etUserInput.getText().toString().trim();
             if (!message.isEmpty()) {
-                // User message: Right Aligned with Blue color
                 String userHtml = "<div style='text-align:right;'><font color='#007BFF'><b>You:</b></font><br>" + message + "</div><br>";
                 tvChatLogs.append(Html.fromHtml(userHtml, Html.FROM_HTML_MODE_LEGACY));
-
                 etUserInput.setText("");
                 scrollToBottom();
                 getResponseFromAI(message);
@@ -59,22 +56,18 @@ public class ChatActivity extends AppCompatActivity {
     }
 
     private void getResponseFromAI(String query) {
-        // System instruction for MoodLens AI
-        String prompt = "You are MoodLens AI, an empathetic assistant. User says: " + query;
-
-        Content content = new Content.Builder()
-                .addText(prompt)
-                .build();
+        // MoodLens AI context
+        String prompt = "You are MoodLens AI, using the latest Gemini 2.5 model. Answer kindly: " + query;
+        Content content = new Content.Builder().addText(prompt).build();
 
         ListenableFuture<GenerateContentResponse> response = model.generateContent(content);
 
-        Futures.addCallback(response, new FutureCallback<GenerateContentResponse>() {
+        Futures.addCallback(response, new FutureCallback<>() {
             @Override
-            public void onSuccess(GenerateContentResponse result) {
+            public void onSuccess(@NonNull GenerateContentResponse result) {
                 runOnUiThread(() -> {
                     String aiResponse = result.getText();
                     if (aiResponse != null) {
-                        // AI Response: Left Aligned with Golden color
                         String aiHtml = "<div style='text-align:left;'><font color='#F0C050'><b>MoodLens AI:</b></font><br>" + aiResponse + "</div><br><br>";
                         tvChatLogs.append(Html.fromHtml(aiHtml, Html.FROM_HTML_MODE_LEGACY));
                     }
@@ -83,14 +76,11 @@ public class ChatActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onFailure(Throwable t) {
+            public void onFailure(@NonNull Throwable t) {
                 runOnUiThread(() -> {
-                    String error = t.getMessage();
-                    String displayError = (error != null && error.contains("quota"))
-                            ? "Daily limit reached. Please wait a moment."
-                            : "Connection error! Please check your VPN/Internet.";
-
-                    tvChatLogs.append(Html.fromHtml("<div style='text-align:left; color:red;'><b>Error:</b> " + displayError + "</div><br>", Html.FROM_HTML_MODE_LEGACY));
+                    // Custom error message as you requested
+                    String errorHtml = "<div style='text-align:left; color:red;'><b>Error:</b> Limit is exceeded or Internet is disconnected.</div><br>";
+                    tvChatLogs.append(Html.fromHtml(errorHtml, Html.FROM_HTML_MODE_LEGACY));
                     scrollToBottom();
                 });
             }
